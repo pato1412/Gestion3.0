@@ -5,11 +5,23 @@ import ShowError from '../../components/ShowError/ShowError'
 import './stock.css'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useViewMermas } from '../../hooks/useViewMermas'
+import { avisoSinPrecio, formatearImporte, mostrarImporte } from '../../utils/preciosLista'
 
 const ViewMermas = () => {
     const navigate = useNavigate();
     const {id} = useParams(); 
-    const { items, isLoading, errorMessage, showError, closeError, messageLoader } = useViewMermas(id)
+    const {
+        items,
+        concepto,
+        valorizado,
+        totalConIVA,
+        productosSinPrecio,
+        isLoading,
+        errorMessage,
+        showError,
+        closeError,
+        messageLoader
+    } = useViewMermas(id)
 
     const handleVolverALista = () => {
         navigate("/stock/listar-mermas");
@@ -24,11 +36,18 @@ const ViewMermas = () => {
                     <h5>Detalle de planilla de mermas</h5>
                 </div>
                 <div className='Container-content'>
+                    {concepto && <p className='text-muted'>Concepto: <strong>{concepto}</strong></p>}
+                    {valorizado && (
+                        <p className='text-muted'>Valorizado con los precios actuales de la lista del concepto.</p>
+                    )}
+                    <div className='table-responsive'>
                     <table className="table table-striped">
                         <thead>
                             <tr>    
                                 <th className=''>Producto</th>
                                 <th className='w-15 text-end'>Cantidad</th>
+                                {valorizado && <th className='w-15 text-end'>Precio c/IVA</th>}
+                                {valorizado && <th className='w-15 text-end'>Subtotal c/IVA</th>}
                             </tr>
                         </thead>
                         <tbody>
@@ -53,10 +72,28 @@ const ViewMermas = () => {
                                             </div> 
                                         </div>
                                     </td>
+                                    {valorizado && (
+                                        <td className='text-end w-15'>{mostrarImporte(item.PrecioConIVA)}</td>
+                                    )}
+                                    {valorizado && (
+                                        <td className='text-end w-15'>{mostrarImporte(item.SubtotalConIVA)}</td>
+                                    )}
                                 </tr>
                             ))}
                         </tbody>
+                        {valorizado && (
+                            <tfoot>
+                                <tr>
+                                    <th colSpan={3} className='text-end'>Total c/IVA</th>
+                                    <th className='text-end'>{formatearImporte(totalConIVA)}</th>
+                                </tr>
+                            </tfoot>
+                        )}
                     </table>
+                    </div>
+                    {valorizado && productosSinPrecio > 0 && (
+                        <p className='text-danger text-end'>{avisoSinPrecio(productosSinPrecio)}</p>
+                    )}
                     <div className='d-flex justify-content-end'>
                         <Button onClick={handleVolverALista} variant="primary">Volver a la lista</Button>
                     </div>

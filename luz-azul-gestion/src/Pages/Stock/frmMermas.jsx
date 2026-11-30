@@ -7,6 +7,7 @@ import { Typeahead } from 'react-bootstrap-typeahead'
 import Loader from '../../components/Loader/Loader'
 import ShowError from '../../components/ShowError/ShowError'
 import { useFrmMermas } from '../../hooks/useFrmMermas'
+import { avisoSinPrecio, formatearImporte, mostrarImporte } from '../../utils/preciosLista'
 
 
 const FrmMermas = () => {
@@ -32,7 +33,11 @@ const FrmMermas = () => {
         ingresarProducto,
         eliminarItem,
         handleGuardarPlanilla,
-        filteredItems
+        filteredItems,
+        valorizado,
+        totalConIVA,
+        productosSinPrecio,
+        cargandoPrecios
     } = useFrmMermas()
 
   return (    
@@ -130,11 +135,14 @@ const FrmMermas = () => {
                             />
                         </Col>
                     </Row>
+                    <div className='table-responsive'>
                     <table className="table table-striped">
                         <thead>
                             <tr>    
                                 <th className=''>Producto</th>
                                 <th className='w-15 text-end'>Cantidad</th>
+                                {valorizado && <th className='w-15 text-end'>Precio c/IVA</th>}
+                                {valorizado && <th className='w-15 text-end'>Subtotal c/IVA</th>}
                                 <th className='w-5' ></th>
                             </tr>
                         </thead>
@@ -160,15 +168,34 @@ const FrmMermas = () => {
                                             </div> 
                                         </div>
                                     </td>
+                                    {valorizado && (
+                                        <td className='text-end w-15'>{mostrarImporte(item.PrecioConIVA)}</td>
+                                    )}
+                                    {valorizado && (
+                                        <td className='text-end w-15'>{mostrarImporte(item.SubtotalConIVA)}</td>
+                                    )}
                                     <td className='w-5' >
-                                        <Button variant="outline-danger" size="sm" onClick={() => eliminarItem(item)}>
+                                        <Button variant="outline-danger" size="sm" title='Eliminar' onClick={() => eliminarItem(item)}>
                                             <FaTrash />
                                         </Button>
                                     </td>
                                 </tr>
                             ))}
                         </tbody>
+                        {valorizado && (
+                            <tfoot>
+                                <tr>
+                                    <th colSpan={3} className='text-end'>Total c/IVA</th>
+                                    <th className='text-end'>{cargandoPrecios ? '...' : formatearImporte(totalConIVA)}</th>
+                                    <th></th>
+                                </tr>
+                            </tfoot>
+                        )}
                     </table>
+                    </div>
+                    {valorizado && productosSinPrecio > 0 && (
+                        <p className='text-danger text-end'>{avisoSinPrecio(productosSinPrecio)}</p>
+                    )}
                 </div>
             </div>
             <Row >

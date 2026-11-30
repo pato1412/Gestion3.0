@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { apiFetch, API_URLS } from '../config/api'
+import { listaPreciosDelConcepto, obtenerPreciosConIVA, resumirValorizacion, valorizarItems } from '../utils/preciosLista'
 
 const getErrorMessage = (error) => {
   if (!error) return 'Error inesperado'
@@ -46,6 +47,9 @@ const hydrateDetalleDescriptions = (detalle, productos) => {
 
 export const useViewMermas = (id) => {
   const [items, setItems] = useState([])
+  const [concepto, setConcepto] = useState('')
+  // Conceptos con lista de precios: el detalle se muestra valorizado con los precios actuales de la lista
+  const [valorizado, setValorizado] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
   const [showError, setShowError] = useState(false)
@@ -97,10 +101,23 @@ export const useViewMermas = (id) => {
           return
         }
 
-        const detalle = await apiFetch(API_URLS.GetPlanillaInventarioDetalle, {
-          method: 'POST',
-          body: JSON.stringify(id)
-        })
+        // El detalle no trae el concepto: se busca la planilla en el listado del establecimiento
+        const [detalle, planillas, conceptos] = await Promise.all([
+          apiFetch(API_URLS.GetPlanillaInventarioDetalle, {
+            method: 'POST',
+            body: JSON.stringify(id)
+          }),
+          apiFetch(API_URLS.GetPlanillasMermas),
+          apiFetch(API_URLS.GetConceptosMermas, { method: 'GET' })
+        ])
+
+        const listaConceptos = Array.isArray(conceptos) ? conceptos : []
+        const planilla = Array.isArray(planillas)
+          ? planillas.find((p) => String(p.InventarioId) === String(id))
+          : undefined
+        const configId = planilla?.ConfigId
+        const listaPreciosId = listaPreciosDelConcepto(listaConceptos, configId)
+        setConcepto(listaConceptos.find((c) => String(c.ConfigId) === String(configId))?.Descripcion ?? '')
 
         const parsedDetalle = parseDetalleCantidades(detalle)
         setMessageLoader('Cargando los productos de simple tempo...')
@@ -109,6 +126,23 @@ export const useViewMermas = (id) => {
         const itemsHydrated = hydrateDetalleDescriptions(parsedDetalle, Array.isArray(productos) ? productos : [])
 
         setItems(itemsHydrated)
+        setValorizado(false)
+
+        if (listaPreciosId > 0) {
+          // Si fallan los precios se muestra igual el detalle, sin valorizar
+          try {
+            setMessageLoader('Valorizando con la lista de precios del concepto...')
+            const precios = await obtenerPreciosConIVA(
+              itemsHydrated.map((item) => item.ProductoId),
+              listaPreciosId,
+              planilla?.DepositoId
+            )
+            setItems(valorizarItems(itemsHydrated, precios))
+            setValorizado(true)
+          } catch (error) {
+            showErrorAlert(`No se pudieron obtener los precios de la lista: ${getErrorMessage(error)}`)
+          }
+        }
       } catch (error) {
         showErrorAlert(`Error cargando detalle: ${getErrorMessage(error)}`)
       } finally {
@@ -122,6 +156,9 @@ export const useViewMermas = (id) => {
 
   return {
     items,
+    concepto,
+    valorizado,
+    ...resumirValorizacion(valorizado ? items : []),
     isLoading,
     errorMessage,
     showError,

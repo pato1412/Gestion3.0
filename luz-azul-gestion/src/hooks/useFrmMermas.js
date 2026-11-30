@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Cookies from 'js-cookie'
 import { useNavigate } from 'react-router-dom'
 import { apiFetch, API_URLS } from '../config/api'
@@ -13,6 +13,12 @@ import {
   removeItemOrLastCantidad,
   upsertItemCantidad
 } from '../utils/planillaItems'
+import {
+  listaPreciosDelConcepto,
+  obtenerPreciosConIVA,
+  resumirValorizacion,
+  valorizarItems
+} from '../utils/preciosLista'
 
 // Borrador propio: antes compartía planillaItems con inventario y un borrador aparecía en el otro formulario
 const STORAGE_KEY = 'mermaItems'
@@ -30,11 +36,15 @@ export const useFrmMermas = () => {
   const [lastSavedTime, setLastSavedTime] = useState(null)
   const [currentConcepto, setCurrentConcepto] = useState(0)
   const [conceptos, setConceptos] = useState([])
+  // Precios con IVA de la lista del concepto (solo los conceptos con ListaPreciosId se valorizan)
+  const [precios, setPrecios] = useState({ listaId: 0, valores: {} })
 
   const inputRefCantidad = useRef(null)
   const inputRefCodigo = useRef(null)
   const inputRefConcepto = useRef(null)
   const dateStartRef = useRef(new Date())
+  // Lista del concepto elegido: descarta respuestas de precios que llegan después de cambiar de concepto
+  const listaActualRef = useRef(0)
 
   const { DepositoId } = useDeposito()
   const { openModal } = useModal()
@@ -107,9 +117,42 @@ export const useFrmMermas = () => {
     fetchConceptos()
   }, [showErrorAlert])
 
-  const handleSelectConceptos = useCallback((event) => {
-    setCurrentConcepto(event.target.value)
-  }, [])
+  const listaPreciosId = listaPreciosDelConcepto(conceptos, currentConcepto)
+
+  const cargarPrecios = useCallback(
+    async (productosIds, listaId) => {
+      try {
+        const nuevos = await obtenerPreciosConIVA(productosIds, listaId, DepositoId)
+        if (listaActualRef.current !== listaId) return
+        setPrecios((prev) =>
+          prev.listaId === listaId
+            ? { listaId, valores: { ...prev.valores, ...nuevos } }
+            : { listaId, valores: nuevos }
+        )
+      } catch (error) {
+        showErrorAlert(`No se pudieron obtener los precios de la lista: ${getErrorMessage(error)}`)
+      }
+    },
+    [DepositoId, showErrorAlert]
+  )
+
+  const handleSelectConceptos = useCallback(
+    (event) => {
+      const configId = event.target.value
+      const listaId = listaPreciosDelConcepto(conceptos, configId)
+      setCurrentConcepto(configId)
+
+      listaActualRef.current = listaId
+      setPrecios((prev) => (prev.listaId === listaId ? prev : { listaId, valores: {} }))
+      if (listaId > 0 && items.length > 0) {
+        cargarPrecios(
+          items.map((item) => item.ProductoId),
+          listaId
+        )
+      }
+    },
+    [cargarPrecios, conceptos, items]
+  )
 
   const ingresarProducto = useCallback(() => {
     if (singleSelections.length === 0) return
@@ -124,6 +167,10 @@ export const useFrmMermas = () => {
 
     setItems((prevItems) => upsertItemCantidad(prevItems, productoSeleccionado, cantidad))
 
+    if (listaPreciosId > 0 && !(productoSeleccionado.ProductoId in precios.valores)) {
+      cargarPrecios([productoSeleccionado.ProductoId], listaPreciosId)
+    }
+
     setSingleSelections([])
 
     if (inputRefCantidad.current) {
@@ -131,7 +178,7 @@ export const useFrmMermas = () => {
     }
 
     inputRefCodigo.current?.focus()
-  }, [showErrorAlert, singleSelections])
+  }, [cargarPrecios, listaPreciosId, precios.valores, showErrorAlert, singleSelections])
 
   const eliminarItem = useCallback(
     (item) => {
@@ -227,9 +274,15 @@ export const useFrmMermas = () => {
     )
   }, [currentConcepto, fetchPlanilla, openModal, showErrorAlert])
 
-  const filteredItems = useMemo(() => {
-    return filterPlanillaItems(items, searchTerm)
-  }, [items, searchTerm])
+  // Valorización con la lista del concepto: undefined = precio pendiente, null = sin precio en la lista
+  const valorizado = listaPreciosId > 0
+  const preciosVigentes = precios.listaId === listaPreciosId ? precios.valores : {}
+
+  const filtrados = filterPlanillaItems(items, searchTerm)
+  const filteredItems = valorizado ? valorizarItems(filtrados, preciosVigentes) : filtrados
+  const { totalConIVA, productosSinPrecio, cargandoPrecios } = resumirValorizacion(
+    valorizado ? valorizarItems(items, preciosVigentes) : []
+  )
 
   return {
     dateStart: dateStartRef.current,
@@ -254,6 +307,10 @@ export const useFrmMermas = () => {
     ingresarProducto,
     eliminarItem,
     handleGuardarPlanilla,
-    filteredItems
+    filteredItems,
+    valorizado,
+    totalConIVA,
+    productosSinPrecio,
+    cargandoPrecios
   }
 }

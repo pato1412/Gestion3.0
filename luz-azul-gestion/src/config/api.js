@@ -9,6 +9,7 @@ export const API_URLS = {
   InfoEmpresa: import.meta.env.VITE_API_DOMAIN + import.meta.env.VITE_API_INFO_EMPRESA_URL,
   GetAllProductos: import.meta.env.VITE_API_DOMAIN + import.meta.env.VITE_API_GET_ALL_PRODUCTOS_URL,
   GetProductosByIds: import.meta.env.VITE_API_DOMAIN + import.meta.env.VITE_API_GET_PRODUCTOS_BY_IDS_URL,
+  GetProductosByIdsLista: import.meta.env.VITE_API_DOMAIN + import.meta.env.VITE_API_GET_PRODUCTOS_BY_IDS_LISTA_URL,
   GetStockByProductosDepositoId: import.meta.env.VITE_API_DOMAIN + import.meta.env.VITE_API_GET_STOCK_PRODUCTO_URL, 
   GetPlanillasInventario: import.meta.env.VITE_API_DOMAIN + import.meta.env.VITE_API_GET_PLANILLAS_INVENTARIO_URL,
   NewPlanillaInventario: import.meta.env.VITE_API_DOMAIN + import.meta.env.VITE_API_NEW_PLANILLA_INVENTARIO_URL,
