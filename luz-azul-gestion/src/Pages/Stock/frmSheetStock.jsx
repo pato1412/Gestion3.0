@@ -59,7 +59,7 @@ const FrmSheetStock = () => {
                     <Row >
                         <Col xs={12} md={6} className='mb-3'  >
                             <Form.Label htmlFor="txtCodigo">Codigo</Form.Label>
-                            <Typeahead
+                            <Typeahead positionFixed
                                 ref={inputRefCodigo}
                                 id='txtCodigo' 
                                 defaultInputValue=''  
