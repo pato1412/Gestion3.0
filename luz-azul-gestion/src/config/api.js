@@ -20,6 +20,12 @@ export const API_URLS = {
   DownloadPlanillaInventario: import.meta.env.VITE_API_DOMAIN + import.meta.env.VITE_API_DOWLOAD_PLANILLA_INVENTARIO_URL,
   GetPlanillasMermas: import.meta.env.VITE_API_DOMAIN + import.meta.env.VITE_API_GET_PLANILLAS_MERMAS_URL,
   GetConceptosMermas: import.meta.env.VITE_API_DOMAIN + import.meta.env.VITE_API_GET_CONCEPTOS_MERMAS_URL,
+  // Carga de insumos (Ensemble Insumos/*): exigen el permiso CargaInsumos
+  GetCatalogoInsumos: import.meta.env.VITE_API_DOMAIN + import.meta.env.VITE_API_GET_CATALOGO_INSUMOS_URL,
+  GetPlanillasInsumos: import.meta.env.VITE_API_DOMAIN + import.meta.env.VITE_API_GET_PLANILLAS_INSUMOS_URL,
+  GetPlanillaInsumos: import.meta.env.VITE_API_DOMAIN + import.meta.env.VITE_API_GET_PLANILLA_INSUMOS_URL,
+  NewPlanillaInsumos: import.meta.env.VITE_API_DOMAIN + import.meta.env.VITE_API_NEW_PLANILLA_INSUMOS_URL,
+  DownloadPlanillaInsumos: import.meta.env.VITE_API_DOMAIN + import.meta.env.VITE_API_DOWNLOAD_PLANILLA_INSUMOS_URL,
   GetNotificaciones: import.meta.env.VITE_API_DOMAIN + import.meta.env.VITE_API_GET_NOTIFICACIONES_URL,
   InsertNotificaciones: import.meta.env.VITE_API_DOMAIN + import.meta.env.VITE_API_INSERT_NOTIFICACION_URL,  
   EliminarNotificacion: import.meta.env.VITE_API_DOMAIN + import.meta.env.VITE_API_ELIMINAR_NOTIFICACION_URL,

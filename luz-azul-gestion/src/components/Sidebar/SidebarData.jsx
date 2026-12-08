@@ -40,6 +40,14 @@ export const SidebarData = () =>{
           path: '/stock/listar-mermas',
           icon: <IoIcons.IoIosPaper />
         },
+        // Insumos de la fábrica: solo con el permiso CargaInsumos (o administrador)
+        ...(tienePermiso('CargaInsumos')
+          ? [{
+              title: 'Carga de insumos',
+              path: '/stock/listar-insumos',
+              icon: <IoIcons.IoIosPaper />
+            }]
+          : []),
         {
           title: 'Devoluciones',
           path: '/stock/listar-devoluciones',

@@ -20,6 +20,9 @@ import ListNotifications from './Pages/Notifications/ListNotifications';
 import ListMermas from './Pages/Stock/ListMermas'
 import FrmSheetMermas from './Pages/Stock/frmMermas'
 import ViewMermas from './Pages/Stock/viewMermas'
+import ListInsumos from './Pages/Stock/ListInsumos'
+import FrmInsumos from './Pages/Stock/frmInsumos'
+import ViewInsumos from './Pages/Stock/viewInsumos'
 import FrmNotificacion from './Pages/Notifications/frmNotificacion'
 import ListDevoluciones from './Pages/Stock/ListDevoluciones'
 import ChatWidget from './components/ChatWidget/ChatWidget'
@@ -60,6 +63,10 @@ function App() {
                     <Route path='/stock/listar-mermas' element={<ProtectedRoute><ProtectedDeposito><ListMermas /></ProtectedDeposito></ProtectedRoute>} />
                     <Route path='/stock/nueva-planilla-mermas' element={<ProtectedRoute><ProtectedDeposito><FrmSheetMermas /></ProtectedDeposito></ProtectedRoute>} />
                     <Route path='/stock/planilla-mermas/:id' element={<ProtectedRoute><ProtectedDeposito><ViewMermas /></ProtectedDeposito></ProtectedRoute>} />  
+                    {/* Carga de insumos: solo con el permiso CargaInsumos (o administrador) */}
+                    <Route path='/stock/listar-insumos' element={<ProtectedRoute><ProtectedDeposito><ProtectedPermiso permiso='CargaInsumos'><ListInsumos /></ProtectedPermiso></ProtectedDeposito></ProtectedRoute>} />
+                    <Route path='/stock/nueva-planilla-insumos' element={<ProtectedRoute><ProtectedDeposito><ProtectedPermiso permiso='CargaInsumos'><FrmInsumos /></ProtectedPermiso></ProtectedDeposito></ProtectedRoute>} />
+                    <Route path='/stock/planilla-insumos/:id' element={<ProtectedRoute><ProtectedDeposito><ProtectedPermiso permiso='CargaInsumos'><ViewInsumos /></ProtectedPermiso></ProtectedDeposito></ProtectedRoute>} />
                     <Route path='/notificaciones/listar-notificaciones' element={<ProtectedRoute><ProtectedDeposito><ListNotifications /></ProtectedDeposito></ProtectedRoute>} />
                     <Route path='/notificaciones/nueva-notificacion' element={<ProtectedRoute><ProtectedDeposito><FrmNotificacion /></ProtectedDeposito></ProtectedRoute>} /> 
                     <Route path='/stock/listar-devoluciones' element={<ProtectedRoute><ProtectedDeposito><ListDevoluciones /></ProtectedDeposito></ProtectedRoute>} />
