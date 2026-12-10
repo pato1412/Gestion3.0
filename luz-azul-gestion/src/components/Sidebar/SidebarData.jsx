@@ -85,8 +85,12 @@ export const SidebarData = () =>{
       ]  
     });
 
-    // Casa Central: solo en el establecimiento de Ezeiza
-    if (establecimiento && establecimiento.EstablecimientoId === parseInt(import.meta.env.VITE_ST_ESTABLECIMIENTO_ID_EZEIZA))
+    // Casa Central: solo en los establecimientos de Ezeiza y Fábrica
+    const establecimientosCasaCentral = [
+      import.meta.env.VITE_ST_ESTABLECIMIENTO_ID_EZEIZA,
+      import.meta.env.VITE_ST_ESTABLECIMIENTO_ID_FABRICA
+    ].map((id) => parseInt(id));
+    if (establecimiento && establecimientosCasaCentral.includes(establecimiento.EstablecimientoId))
     {
       Items.push({
         title: 'Casa Central',
