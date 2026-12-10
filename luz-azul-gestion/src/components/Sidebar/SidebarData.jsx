@@ -101,6 +101,14 @@ export const SidebarData = () =>{
                 icon: <FaIcons.FaClipboardCheck />
               }]
             : []),
+          // Recepción de las planillas de insumos de todos los establecimientos (o administrador)
+          ...(tienePermiso('ConfirmaInsumos')
+            ? [{
+                title: 'Recepción de insumos',
+                path: '/stock/recepcion-insumos',
+                icon: <FaIcons.FaBoxOpen />
+              }]
+            : []),
           {
             title: 'Notificaciones',
             path: '/notificaciones/listar-notificaciones',

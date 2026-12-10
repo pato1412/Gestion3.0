@@ -5,6 +5,7 @@ import Sidebar from '../../components/Sidebar/Sidebar'
 import Loader from '../../components/Loader/Loader'
 import { formatDateTime } from '../../utils/dateTime'
 import { useInsumosPlanillas } from '../../hooks/useInsumosPlanillas'
+import EstadoInsumos from './EstadoInsumos'
 import './stock.css'
 
 const ListInsumos = () => {
@@ -30,22 +31,25 @@ const ListInsumos = () => {
                     <th>Fecha</th>
                     <th className='xs-hide'>Cargó</th>
                     <th className='text-end'>Renglones</th>
+                    <th className='xs-hide'>Estado</th>
                     <th></th>
                   </tr>
                 </thead>
                 <tbody>
                   {planillas.length === 0 ? (
-                    <tr><td colSpan='5' className='text-center text-muted'>No hay planillas de insumos.</td></tr>
+                    <tr><td colSpan='6' className='text-center text-muted'>No hay planillas de insumos.</td></tr>
                   ) : (
                     planillas.map((p) => (
                       <tr key={p.InsumosPlanillaId}>
                         <td>
                           {p.InsumosPlanillaId}
                           <div className='xs-show small text-muted'>{p.Usuario}</div>
+                          <div className='xs-show'><EstadoInsumos planilla={p} /></div>
                         </td>
                         <td>{formatDateTime(p.Fecha)}</td>
                         <td className='xs-hide'>{p.Usuario}</td>
                         <td className='text-end'>{p.Renglones}</td>
+                        <td className='xs-hide'><EstadoInsumos planilla={p} /></td>
                         <td className='text-end text-nowrap'>
                           <Button title='Ver detalle' variant='outline-success' size='sm' className='me-2' as={Link} to={`/stock/planilla-insumos/${p.InsumosPlanillaId}`}>
                             <FaEye />

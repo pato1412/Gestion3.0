@@ -49,3 +49,96 @@ export const descargarExcelInsumos = async (planillaId) => {
   })
   guardarBlob(blob, nombre)
 }
+
+// ------------------------------------------------------------ Recepción (Casa Central, migración 033)
+
+// Estados de InsumosPlanillas.Estado
+export const ESTADO_INSUMOS = { CARGADA: 0, PROCESANDO: 1, PROCESADA: 2, CON_ERRORES: 3, RECHAZADA: 9 }
+
+const ESTADOS = {
+  [ESTADO_INSUMOS.CARGADA]: { texto: 'Pendiente de recepción', variant: 'warning' },
+  [ESTADO_INSUMOS.PROCESANDO]: { texto: 'Procesando', variant: 'info' },
+  [ESTADO_INSUMOS.PROCESADA]: { texto: 'Procesada', variant: 'success' },
+  [ESTADO_INSUMOS.CON_ERRORES]: { texto: 'Con errores', variant: 'danger' },
+  [ESTADO_INSUMOS.RECHAZADA]: { texto: 'Rechazada', variant: 'secondary' },
+}
+
+export const estadoPlanillaInsumos = (estado) => ESTADOS[estado] ?? { texto: `Estado ${estado}`, variant: 'secondary' }
+
+// Planillas que todavía requieren algo en la recepción
+export const planillaPendiente = (planilla) =>
+  [ESTADO_INSUMOS.CARGADA, ESTADO_INSUMOS.PROCESANDO, ESTADO_INSUMOS.CON_ERRORES].includes(planilla?.Estado)
+
+export const formatearImporte = (valor) =>
+  Number(valor ?? 0).toLocaleString('es-AR', { style: 'currency', currency: 'ARS', minimumFractionDigits: 2, maximumFractionDigits: 2 })
+
+// Subtotal sin IVA redondeado a centavos, como el asiento de Ensemble (InsumosDocumentos.Subtotal)
+export const subtotalInsumo = (cantidad, precio) => {
+  const valor = Number(cantidad) * Number(precio ?? 0)
+  return Math.sign(valor) * Math.round((Math.abs(valor) + Number.EPSILON) * 100) / 100
+}
+
+// Un renglón mueve stock y va al asiento si tiene concepto y no está quitado
+export const renglonProcesa = (renglon) => !renglon.Quitado && renglon.ConfigId != null
+
+// Asiento que se genera con los renglones que procesan: un débito por concepto y los créditos por cuenta.
+// renglones: [{ ProductoId, Cantidad, ConfigId, Quitado, Precio }]; conceptos: los de GetCatalogo (con cuentas).
+export const asientoDeRenglones = (renglones, conceptos) => {
+  const porConcepto = new Map()
+  const sinPrecio = new Set()
+  renglones.filter(renglonProcesa).forEach((r) => {
+    if (r.Precio == null) {
+      sinPrecio.add(r.ProductoId)
+      return
+    }
+    const concepto = conceptos.find((c) => c.ConfigId === r.ConfigId)
+    const actual = porConcepto.get(r.ConfigId) ?? {
+      ConfigId: r.ConfigId,
+      Concepto: concepto?.Descripcion ?? `Concepto ${r.ConfigId}`,
+      CuentaDebe: concepto?.STCuentaIdDebe ?? '',
+      CuentaHaber: concepto?.STCuentaIdHaber ?? '',
+      Total: 0,
+    }
+    actual.Total = Math.round((actual.Total + subtotalInsumo(r.Cantidad, r.Precio)) * 100) / 100
+    porConcepto.set(r.ConfigId, actual)
+  })
+  const lineas = [...porConcepto.values()].sort((a, b) => a.Concepto.localeCompare(b.Concepto))
+  const total = Math.round(lineas.reduce((suma, l) => suma + l.Total, 0) * 100) / 100
+  return { lineas, total, sinPrecio: [...sinPrecio] }
+}
+
+// Qué se hizo con un renglón guardado en la recepción ('' si nada). Igual que InsumosDocumentos.TextoRecepcion.
+export const textoRecepcion = (r) => {
+  if (r.Agregado) return 'Agregado en la recepción'
+  const cambios = []
+  if (r.Modificado) {
+    if (r.CantidadOriginal != null && Number(r.CantidadOriginal) !== Number(r.Cantidad)) {
+      cambios.push(`cantidad ${formatearCantidad(r.CantidadOriginal)} → ${formatearCantidad(r.Cantidad)}`)
+    }
+    if (r.SectorIdOriginal != null && r.SectorIdOriginal !== r.SectorId) {
+      cambios.push(`sector ${r.SectorOriginal ?? r.SectorIdOriginal} → ${r.Sector}`)
+    }
+    if ((r.LoteOriginal ?? '') !== (r.Lote ?? '')) cambios.push(`lote "${r.LoteOriginal ?? ''}" → "${r.Lote ?? ''}"`)
+    if ((r.ObservacionesOriginal ?? '') !== (r.Observaciones ?? '')) cambios.push('observación cambiada')
+  }
+  const texto = cambios.length > 0 ? `Cambió ${cambios.join(', ')}` : ''
+  if (r.Quitado) return texto ? `Quitado en la recepción; ${texto}` : 'Quitado en la recepción'
+  return texto
+}
+
+// Resultado del movimiento de stock de un renglón guardado ('' si no corresponde todavía)
+export const textoStock = (r, estadoPlanilla) => {
+  if (!renglonProcesa(r) || estadoPlanilla === ESTADO_INSUMOS.CARGADA || estadoPlanilla === ESTADO_INSUMOS.RECHAZADA) return ''
+  if (r.MovimientoOK) return 'Descontado'
+  return r.ErrorMovimiento ? `Error: ${r.ErrorMovimiento}` : 'Pendiente'
+}
+
+// Excel de una planilla desde la recepción (cualquier establecimiento)
+export const descargarExcelRecepcionInsumos = async (planillaId) => {
+  const nombre = `Insumos_${planillaId}.xlsx`
+  const blob = await apiFetchBlob(API_URLS.DownloadRecepcionInsumos, {
+    method: 'POST',
+    body: JSON.stringify({ id: planillaId, NombreArchivo: nombre })
+  })
+  guardarBlob(blob, nombre)
+}

@@ -4,7 +4,8 @@ import { FaFileExcel } from 'react-icons/fa'
 import Sidebar from '../../components/Sidebar/Sidebar'
 import Loader from '../../components/Loader/Loader'
 import { formatFullDateTime } from '../../utils/dateTime'
-import { formatearCantidad, textoConcepto } from '../../utils/insumos'
+import { ESTADO_INSUMOS, formatearCantidad, formatearImporte, textoConcepto, textoRecepcion } from '../../utils/insumos'
+import EstadoInsumos from './EstadoInsumos'
 import { useViewInsumos } from '../../hooks/useViewInsumos'
 import './stock.css'
 
@@ -34,6 +35,14 @@ const ViewInsumos = () => {
                 <div className='item-inventario'><span>Cargó:</span> {planilla.Usuario}</div>
                 <div className='item-inventario'><span>Renglones:</span> {planilla.Renglones}</div>
                 {planilla.Observaciones && <div className='item-inventario'><span>Observaciones:</span> {planilla.Observaciones}</div>}
+                <div className='item-inventario'><span>Estado:</span> <EstadoInsumos planilla={planilla} /></div>
+                {planilla.UsuarioConfirmo && (
+                  <div className='item-inventario'>
+                    <span>{planilla.Estado === ESTADO_INSUMOS.RECHAZADA ? 'Rechazó:' : 'Recibió:'}</span> {planilla.UsuarioConfirmo} el {formatFullDateTime(planilla.FechaConfirmacion)}
+                  </div>
+                )}
+                {planilla.MotivoRechazo && <div className='item-inventario'><span>Motivo del rechazo:</span> {planilla.MotivoRechazo}</div>}
+                {planilla.AsientoId && <div className='item-inventario'><span>Asiento:</span> {planilla.AsientoId} por {formatearImporte(planilla.ImporteAsiento)} (sin IVA)</div>}
               </div>
             )}
             <div className='table-responsive'>
@@ -54,10 +63,11 @@ const ViewInsumos = () => {
                     <tr><td colSpan='7' className='text-center text-muted'>{isLoading ? '' : 'La planilla no tiene renglones.'}</td></tr>
                   ) : (
                     detalle.map((r) => (
-                      <tr key={r.Renglon}>
+                      <tr key={r.Renglon} className={r.Quitado ? 'text-muted' : ''}>
                         <td>{r.Renglon}</td>
                         <td>
-                          {r.ProductoId} {r.Producto}
+                          <span className={r.Quitado ? 'text-decoration-line-through' : ''}>{r.ProductoId} {r.Producto}</span>
+                          {textoRecepcion(r) && <div className='small text-muted'>{textoRecepcion(r)}</div>}
                           <div className='xs-show small text-muted'>{textoConcepto(r)}{r.Lote ? ` · Lote ${r.Lote}` : ''}</div>
                         </td>
                         <td className='text-end'>{formatearCantidad(r.Cantidad)}</td>
