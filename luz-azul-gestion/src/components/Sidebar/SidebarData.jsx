@@ -33,30 +33,30 @@ export const SidebarData = () =>{
         {
           title: 'Carga de inventario',
           path: '/stock/listar-planillas',
-          icon: <IoIcons.IoIosPaper />
+          icon: <FaIcons.FaClipboardList />
         },
         {
           title: 'Carga de mermas',
           path: '/stock/listar-mermas',
-          icon: <IoIcons.IoIosPaper />
+          icon: <FaIcons.FaMinusCircle />
         },
         // Insumos de la fábrica: solo con el permiso CargaInsumos (o administrador)
         ...(tienePermiso('CargaInsumos')
           ? [{
               title: 'Carga de insumos',
               path: '/stock/listar-insumos',
-              icon: <IoIcons.IoIosPaper />
+              icon: <FaIcons.FaBoxes />
             }]
           : []),
         {
           title: 'Devoluciones',
           path: '/stock/listar-devoluciones',
-          icon: <IoIcons.IoIosPaper />
+          icon: <FaIcons.FaUndoAlt />
         },
         {
           title: 'Orden de producción',
           path: 'https://app.simpletempo.com/inventory/ProductionOrders/ProductionOrders/Create',
-          icon: <IoIcons.IoIosPaper />,
+          icon: <FaIcons.FaIndustry />,
           external: true
         }
       ]  
