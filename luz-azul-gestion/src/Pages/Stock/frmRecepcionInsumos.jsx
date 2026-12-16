@@ -59,6 +59,37 @@ const TablaAsiento = ({ asiento }) => (
   </div>
 )
 
+const tituloGrupo = (grupo) => {
+  if (grupo.clave === 'sin-concepto') return 'Sin concepto: revisá el sector'
+  return grupo.clave === 'solo-registro' ? TEXTO_SOLO_REGISTRO : grupo.Concepto
+}
+
+// Encabezado de cada concepto. Va como una fila más del mismo tbody (no un tbody por concepto): así, al cambiar
+// de concepto, React mueve la fila del renglón en vez de crearla de nuevo y no se pierde el foco.
+const FilaConcepto = ({ grupo, columnas }) => {
+  const vigentes = grupo.renglones.filter((r) => !r.Quitado).length
+  return (
+    <tr className='fila-concepto'>
+      <td colSpan={columnas} className={grupo.clave === 'sin-concepto' ? 'text-danger' : ''}>
+        {tituloGrupo(grupo)} <span className='fw-normal text-muted'>({vigentes} {vigentes === 1 ? 'renglón' : 'renglones'})</span>
+      </td>
+    </tr>
+  )
+}
+
+// Filas de la tabla: el encabezado de cada concepto seguido de sus renglones
+const filasPorConcepto = (grupos, columnas, filaRenglon) =>
+  grupos.flatMap((grupo) => [
+    <FilaConcepto key={grupo.clave} grupo={grupo} columnas={columnas} />,
+    ...grupo.renglones.map(filaRenglon),
+  ])
+
+// Si el renglón cambió de concepto y quedó fuera de la pantalla, se desplaza hasta donde quedó
+const seguirRenglon = (elemento) => {
+  const fila = elemento.closest('tr')
+  requestAnimationFrame(() => fila?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }))
+}
+
 const FrmRecepcionInsumos = () => {
   const { id } = useParams()
   // Desestructurado: el hook devuelve refs y leerlas desde un objeto en el render rompe la regla react-hooks/refs
@@ -81,6 +112,7 @@ const FrmRecepcionInsumos = () => {
     errores,
     erroresRenglones,
     form,
+    grupos,
     inputRefCantidad,
     inputRefProducto,
     isLoading,
@@ -119,7 +151,7 @@ const FrmRecepcionInsumos = () => {
               <Button variant='light' size='sm' onClick={descargar} disabled={!planilla}>
                 <FaFileExcel className='me-1' /> Excel
               </Button>
-              <Link to='/stock/recepcion-insumos' className='btn btn-outline-light btn-sm'>Volver</Link>
+              <Link to='/stock/recepcion-insumos' className='btn btn-outline-primary btn-sm'>Volver</Link>
             </div>
           </div>
           <div className='Container-content'>
@@ -257,18 +289,18 @@ const FrmRecepcionInsumos = () => {
             {editable && (
               <p className='small text-muted mb-2'>
                 Podés corregir cantidad, sector, lote y observación, quitar renglones o agregar nuevos. Los renglones
-                "por fórmula" quedan solo como registro: no mueven stock ni van al asiento.
+                "por fórmula" quedan solo como registro: no mueven stock ni van al asiento. Están agrupados por
+                concepto: si cambiás el sector, el renglón pasa al concepto que le corresponde.
               </p>
             )}
             <div className='table-responsive'>
               {editable ? (
-                <table className='table align-middle mb-0'>
+                <table className='table align-middle mb-0 tabla-recepcion'>
                   <thead>
                     <tr>
                       <th>Producto</th>
                       <th style={{ minWidth: '7rem' }}>Cantidad</th>
                       <th style={{ minWidth: '10rem' }}>Sector</th>
-                      <th className='xs-hide'>Concepto</th>
                       <th className='xs-hide' style={{ minWidth: '8rem' }}>Lote</th>
                       <th className='xs-hide' style={{ minWidth: '10rem' }}>Observación</th>
                       <th className='text-end xs-hide'>Subtotal</th>
@@ -277,9 +309,9 @@ const FrmRecepcionInsumos = () => {
                   </thead>
                   <tbody>
                     {renglones.length === 0 ? (
-                      <tr><td colSpan='8' className='text-center text-muted'>La planilla no tiene renglones.</td></tr>
+                      <tr><td colSpan='7' className='text-center text-muted'>La planilla no tiene renglones.</td></tr>
                     ) : (
-                      renglones.map((r) => (
+                      filasPorConcepto(grupos, 7, (r) => (
                         <tr key={r.clave} className={r.Quitado ? 'text-muted' : r.cambiado || r.Agregado ? 'table-warning' : ''}>
                           <td className={r.Quitado ? 'text-decoration-line-through' : ''}>
                             {r.Renglon > 0 ? `${r.Renglon}. ` : ''}{r.ProductoId} {r.Descripcion}
@@ -298,13 +330,13 @@ const FrmRecepcionInsumos = () => {
                               value={r.Cantidad} onChange={(e) => cambiarRenglon(r.clave, 'Cantidad', e.target.value)} />
                           </td>
                           <td>
-                            <Form.Select size='sm' disabled={r.Quitado} value={r.SectorId} onChange={(e) => cambiarRenglon(r.clave, 'SectorId', e.target.value)}>
+                            <Form.Select size='sm' disabled={r.Quitado} value={r.SectorId} onChange={(e) => {
+                              cambiarRenglon(r.clave, 'SectorId', e.target.value)
+                              seguirRenglon(e.target)
+                            }}>
                               <option value=''>Elegí el sector</option>
                               {sectoresDe(r.ProductoId).map((s) => <option key={s.SectorId} value={s.SectorId}>{s.Descripcion}</option>)}
                             </Form.Select>
-                          </td>
-                          <td className={`xs-hide small ${r.ConfigId == null ? 'text-warning' : ''}`}>
-                            {!r.asociacion ? '' : r.ConfigId == null ? TEXTO_SOLO_REGISTRO : textoConcepto(r.asociacion)}
                           </td>
                           <td className='xs-hide'>
                             <Form.Control size='sm' maxLength={LARGO_LOTE} disabled={r.Quitado} value={r.Lote}
@@ -321,7 +353,10 @@ const FrmRecepcionInsumos = () => {
                           </td>
                           <td className='text-end text-nowrap'>
                             {r.cambiado && !r.Quitado && (
-                              <Button size='sm' variant='outline-secondary' className='me-2' title='Volver a lo cargado' onClick={() => deshacerCambios(r.clave)}>
+                              <Button size='sm' variant='outline-secondary' className='me-2' title='Volver a lo cargado' onClick={(e) => {
+                                deshacerCambios(r.clave)
+                                seguirRenglon(e.currentTarget)
+                              }}>
                                 <FaUndo />
                               </Button>
                             )}
@@ -347,7 +382,6 @@ const FrmRecepcionInsumos = () => {
                       <th>Producto</th>
                       <th className='text-end'>Cantidad</th>
                       <th>Sector</th>
-                      <th className='xs-hide'>Concepto</th>
                       <th className='xs-hide'>Lote</th>
                       <th className='xs-hide text-end'>Precio</th>
                       <th className='xs-hide text-end'>Subtotal</th>
@@ -356,9 +390,9 @@ const FrmRecepcionInsumos = () => {
                   </thead>
                   <tbody>
                     {detalle.length === 0 ? (
-                      <tr><td colSpan='8' className='text-center text-muted'>{isLoading ? '' : 'La planilla no tiene renglones.'}</td></tr>
+                      <tr><td colSpan='7' className='text-center text-muted'>{isLoading ? '' : 'La planilla no tiene renglones.'}</td></tr>
                     ) : (
-                      detalle.map((r) => {
+                      filasPorConcepto(grupos, 7, (r) => {
                         const recepcion = textoRecepcion(r)
                         const stock = textoStock(r, planilla?.Estado)
                         const procesa = !r.Quitado && r.ConfigId != null
@@ -372,7 +406,6 @@ const FrmRecepcionInsumos = () => {
                             </td>
                             <td className='text-end'>{formatearCantidad(r.Cantidad)}</td>
                             <td>{r.Sector}</td>
-                            <td className={`xs-hide small ${r.ConfigId == null ? 'text-warning' : ''}`}>{r.ConfigId == null ? TEXTO_SOLO_REGISTRO : textoConcepto(r)}</td>
                             <td className='xs-hide'>{r.Lote}</td>
                             <td className='xs-hide text-end text-nowrap'>{procesa && r.PrecioUnitario != null ? formatearImporte(r.PrecioUnitario) : ''}</td>
                             <td className='xs-hide text-end text-nowrap'>{procesa && r.PrecioUnitario != null ? formatearImporte(subtotalInsumo(r.Cantidad, r.PrecioUnitario)) : ''}</td>

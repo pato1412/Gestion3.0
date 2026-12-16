@@ -35,6 +35,23 @@
   color: var(--text);
 }
 
+/* Encabezado de cada concepto en los renglones de la recepción de insumos */
+.table .fila-concepto > td {
+  background: var(--accent-bg);
+  box-shadow: none;
+  color: var(--text);
+  font-weight: 700;
+}
+
+.table .fila-concepto > td.text-danger {
+  color: var(--bs-danger);
+}
+
+/* Al seguir un renglón que cambió de concepto, que no quede tapado por la barra superior */
+.tabla-recepcion tbody tr {
+  scroll-margin-top: calc(var(--topbar-h) + 12px);
+}
+
 /* Fotos de respaldo de las devoluciones: miniaturas cuadradas */
 .fotos-devolucion {
   display: flex;

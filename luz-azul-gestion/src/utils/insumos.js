@@ -81,6 +81,20 @@ export const subtotalInsumo = (cantidad, precio) => {
 // Un renglón mueve stock y va al asiento si tiene concepto y no está quitado
 export const renglonProcesa = (renglon) => !renglon.Quitado && renglon.ConfigId != null
 
+// Renglones agrupados por concepto para mostrarlos en la recepción: primero los que no tienen concepto (hay que
+// corregir el sector), después los conceptos por nombre, como el asiento, y al final los que son solo registro.
+// Dentro de cada concepto queda el orden de carga. SinConcepto: el producto no se carga en ese sector.
+export const agruparPorConcepto = (renglones) => {
+  const grupos = new Map()
+  renglones.forEach((r) => {
+    const orden = r.SinConcepto ? 0 : r.ConfigId != null ? 1 : 2
+    const clave = orden === 1 ? `concepto-${r.ConfigId}` : orden === 0 ? 'sin-concepto' : 'solo-registro'
+    if (!grupos.has(clave)) grupos.set(clave, { clave, orden, Concepto: orden === 1 ? textoConcepto(r) : '', renglones: [] })
+    grupos.get(clave).renglones.push(r)
+  })
+  return [...grupos.values()].sort((a, b) => a.orden - b.orden || a.Concepto.localeCompare(b.Concepto))
+}
+
 // Asiento que se genera con los renglones que procesan: un débito por concepto y los créditos por cuenta.
 // renglones: [{ ProductoId, Cantidad, ConfigId, Quitado, Precio }]; conceptos: los de GetCatalogo (con cuentas).
 export const asientoDeRenglones = (renglones, conceptos) => {

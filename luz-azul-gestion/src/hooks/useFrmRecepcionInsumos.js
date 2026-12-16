@@ -3,6 +3,7 @@ import { apiFetch, API_URLS } from '../config/api'
 import { useModal } from '../contexts/ModalContext'
 import { getErrorMessage } from '../utils/planillaItems'
 import {
+  agruparPorConcepto,
   asientoDeRenglones,
   asociacionDe,
   descargarExcelRecepcionInsumos,
@@ -154,11 +155,16 @@ export const useFrmRecepcionInsumos = (id) => {
       ...r,
       asociacion,
       ConfigId: asociacion?.ConfigId ?? null,
+      Concepto: asociacion?.Concepto ?? null,
+      SinConcepto: !asociacion,
       Precio: precios[r.ProductoId]?.Precio ?? null,
       OrigenPrecio: precios[r.ProductoId]?.Origen ?? null,
       cambiado: renglonCambiado(r),
     }
   })
+
+  // Al cambiar el sector cambia el concepto y el renglón pasa solo al grupo que le corresponde
+  const grupos = agruparPorConcepto(editable ? renglonesCalculados : detalle)
 
   const asientoPrevio = editable
     ? asientoDeRenglones(renglonesCalculados.map((r) => ({ ...r, Cantidad: numero(r.Cantidad) })), conceptos)
@@ -349,6 +355,7 @@ export const useFrmRecepcionInsumos = (id) => {
     editable,
     trabada: !cargandoPlanilla && datos.trabada,
     renglones: renglonesCalculados,
+    grupos,
     erroresRenglones,
     sectores,
     sectoresDe,

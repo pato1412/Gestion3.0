@@ -47,7 +47,7 @@ const FrmInsumos = () => {
         <div className='Container-form mb-3'>
           <div className='Container-header header-orange d-flex align-items-center justify-content-between'>
             <h5 className='mb-0'>Nueva carga de insumos</h5>
-            <Link to='/stock/listar-insumos' className='btn btn-outline-light btn-sm'>Volver</Link>
+            <Link to='/stock/listar-insumos' className='btn btn-outline-primary btn-sm'>Volver</Link>
           </div>
           <div className='Container-content'>
             <Form onSubmit={agregar} noValidate>

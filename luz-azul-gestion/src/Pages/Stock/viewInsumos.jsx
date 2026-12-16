@@ -25,7 +25,7 @@ const ViewInsumos = () => {
               <Button variant='light' size='sm' onClick={descargar} disabled={!planilla}>
                 <FaFileExcel className='me-1' /> Excel
               </Button>
-              <Link to='/stock/listar-insumos' className='btn btn-outline-light btn-sm'>Volver</Link>
+              <Link to='/stock/listar-insumos' className='btn btn-outline-primary btn-sm'>Volver</Link>
             </div>
           </div>
           <div className='Container-content'>
