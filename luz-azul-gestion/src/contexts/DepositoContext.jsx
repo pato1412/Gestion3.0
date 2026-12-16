@@ -1,6 +1,8 @@
 import { createContext, useContext, useState } from 'react';
-import Cookies from 'js-cookie';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { useAuth } from './AuthContext';
+import { useEstablecimiento } from './EstablecimientoContext';
+import { esDepositoVigente, guardarDeposito, leerDepositoGuardado } from '../utils/depositoGuardado';
 
 const DepositoContext = createContext();
 
@@ -14,22 +16,27 @@ export const useDeposito = () => {
 
 export const DepositoProvider = ({ children }) => {
   // El depósito seleccionado se lee de las cookies al crear el estado (sin useEffect).
-  const [DepositoId, setDepositoId] = useState(() => Cookies.get('DepositoId') ?? null);
-  const [Deposito, setDeposito] = useState(() => {
-    const DepositoData = Cookies.get('DepositoData');
-    return DepositoData ? JSON.parse(DepositoData) : null;
-  });
+  const [seleccionado, setSeleccionado] = useState(leerDepositoGuardado);
+  const { user } = useAuth();
+  const { establecimientoId } = useEstablecimiento();
+
+  // Al cerrar sesión se olvida el depósito: en el próximo ingreso se vuelve a elegir
+  if (!user && seleccionado) setSeleccionado(null);
+
+  // Solo vale para el usuario y el establecimiento con los que se eligió
+  const Deposito = esDepositoVigente(seleccionado, user?.id, establecimientoId) ? seleccionado : null;
+  // Como texto: hay depósitos con id 0 y como número contaría como "sin depósito"
+  const DepositoId = Deposito ? String(Deposito.DepositoId) : null;
+
   const loading = false;
   const navigate = useNavigate();
   const location = useLocation();
 
   const handleDepositoSelected = (deposito) => {
     /* Guardamos el depósito seleccionado en cookies para que esté disponible en toda la aplicación, incluso después de recargar la página */
-    Cookies.set('DepositoId', deposito.DepositoId , { expires: 7 });
-    Cookies.set('DepositoData', JSON.stringify(deposito), { expires: 7 });
-
-    setDeposito(deposito);
-    setDepositoId(deposito.DepositoId);
+    const elegido = { ...deposito, UsuarioId: user?.id, EstablecimientoId: establecimientoId };
+    guardarDeposito(elegido);
+    setSeleccionado(elegido);
     // Recarga la página para que los cambios se reflejen en todos los componentes
     if (location.pathname !== '/select-deposito') {
       navigate(0); // Recarga la página

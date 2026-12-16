@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useState } from 'react';
 import Cookies from 'js-cookie';
 import { API_URLS, apiFetch } from '../config/api';
+import { borrarDepositoGuardado } from '../utils/depositoGuardado';
 
 const EstablecimientoContext = createContext();
 
@@ -45,6 +46,9 @@ export const EstablecimientoProvider = ({ children }) => {
     Cookies.set('EstablecimientoId', establecimiento.EstablecimientoId , { expires: 7 });
     Cookies.set('EstablecimientoData', JSON.stringify(establecimiento), { expires: 7 });
     
+    // El depósito era del establecimiento anterior
+    borrarDepositoGuardado();
+
     setEstablecimiento(establecimiento);
     setEstablecimientoId(establecimiento.EstablecimientoId);
   }
@@ -52,6 +56,7 @@ export const EstablecimientoProvider = ({ children }) => {
   const clearCookies = () => {
     Cookies.remove('EstablecimientoId');
     Cookies.remove('EstablecimientoData');
+    borrarDepositoGuardado();
     setEstablecimiento(null);
     setEstablecimientoId(null);
   }

@@ -1,5 +1,6 @@
 import { createContext, useContext, useState } from 'react';
 import Cookies from 'js-cookie';
+import { borrarDepositoGuardado } from '../utils/depositoGuardado';
 
 const AuthContext = createContext();
 
@@ -40,6 +41,7 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
     Cookies.remove('authToken');
     Cookies.remove('userData');
+    borrarDepositoGuardado();
   };
 
   const value = {
