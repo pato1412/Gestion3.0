@@ -6,6 +6,7 @@ import * as RiIcons from 'react-icons/ri';
 import { useEstablecimiento } from '../../contexts/EstablecimientoContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { usePermisos } from '../../contexts/PermisosContext';
+import { esUsuarioPropio } from '../../utils/usuariosPropios';
 
 export const SidebarData = () =>{
   const { establecimiento } = useEstablecimiento();
@@ -122,8 +123,8 @@ export const SidebarData = () =>{
       });
     }
 
-    // Los usuarios de Ayres son propios: la contraseña se cambia acá y no en Simple Tempo
-    if (establecimiento?.PlataformaTempo === 'AY') {
+    // La contraseña de los usuarios propios se cambia acá; la de los de Simple Tempo, en Simple Tempo
+    if (esUsuarioPropio(user, establecimiento)) {
       Items.push({
         title: 'Cambiar contraseña',
         path: '/cambiar-clave',

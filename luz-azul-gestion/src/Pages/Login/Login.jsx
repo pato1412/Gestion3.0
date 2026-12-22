@@ -6,6 +6,7 @@ import { API_URLS, apiFetch } from '../../config/api';
 import { useAuth } from '../../contexts/AuthContext';
 import { useModal } from '../../contexts/ModalContext';
 import { useEstablecimiento } from '../../contexts/EstablecimientoContext';
+import { aceptaUsuariosPropios } from '../../utils/usuariosPropios';
 
 const LoginPage = () => {
   const [email, setEmail] = useState('');
@@ -18,8 +19,8 @@ const LoginPage = () => {
   const { openModal } = useModal();
   const navigate = useNavigate();
   const { establecimiento, clearCookies } = useEstablecimiento();
-  // En Ayres los usuarios son propios: se registran y un administrador los aprueba
-  const esAyres = establecimiento?.PlataformaTempo === 'AY';
+  // En Ayres y en los establecimientos propios hay usuarios propios: se registran y un administrador los aprueba
+  const usuariosPropios = aceptaUsuariosPropios(establecimiento);
 
   const validateForm = () => {
     const newErrors = {};
@@ -67,13 +68,19 @@ const LoginPage = () => {
       });
       if (result && result.UsuarioId) {
         // Asumir que result tiene más datos, como token si existe
-        const userData = { id: result.UsuarioId, email, NombreCompleto: result.NombreCompleto, DebeCambiarClave: Boolean(result.DebeCambiarClave) };
+        const userData = {
+          id: result.UsuarioId,
+          email,
+          NombreCompleto: result.NombreCompleto,
+          DebeCambiarClave: Boolean(result.DebeCambiarClave),
+          UsuarioPropio: Boolean(result.UsuarioPropio),
+        };
         const token = result.UsuarioId; 
         login(userData, token);
         navigate('/'); // Redirigir a home después de login
       } else {
         // Por seguridad el servidor no dice qué falló: incluye a los usuarios todavía sin aprobar
-        setServerError(esAyres
+        setServerError(usuariosPropios
           ? 'Usuario o contraseña incorrectos, o tu cuenta todavía no fue aprobada.'
           : 'Usuario o contraseña incorrectos. Por favor, verifica tus datos e intenta de nuevo.');
       }
@@ -138,7 +145,12 @@ const LoginPage = () => {
             {isSubmitting ? 'Ingresando...' : 'Ingresar'}
           </button>
           {serverError && <p className="error-message">{serverError}</p>}
-          {esAyres && <Link to="/registro" className="login-enlace">Registrarme</Link>}
+          {usuariosPropios && (
+            <>
+              <Link to="/registro" className="login-enlace">Registrarme</Link>
+              <Link to="/recuperar-clave" className="login-enlace">Olvidé mi contraseña</Link>
+            </>
+          )}
         </form>
       </div>
     </div>

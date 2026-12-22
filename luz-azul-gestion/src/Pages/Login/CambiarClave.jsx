@@ -6,7 +6,7 @@ import { useAuth } from '../../contexts/AuthContext';
 
 const LARGO_MINIMO_CLAVE = 8;
 
-// Cambio de contraseña de los usuarios de Ayres. Es obligatorio después de un reseteo (clave temporal).
+// Cambio de contraseña de los usuarios propios. Es obligatorio después de un reseteo (clave temporal).
 const CambiarClavePage = () => {
   const { user, actualizarUsuario, logout } = useAuth();
   const navigate = useNavigate();

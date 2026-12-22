@@ -3,10 +3,11 @@ import { Link, Navigate } from 'react-router-dom';
 import './Login.css';
 import { API_URLS, apiFetch } from '../../config/api';
 import { useEstablecimiento } from '../../contexts/EstablecimientoContext';
+import { aceptaUsuariosPropios } from '../../utils/usuariosPropios';
 
 const LARGO_MINIMO_CLAVE = 8;
 
-// Registro de un usuario de un establecimiento Ayres. Queda pendiente hasta que lo aprueben en el configurador.
+// Registro de un usuario propio (establecimiento Ayres o propio). Queda pendiente hasta que lo aprueben en el configurador.
 const RegistroPage = () => {
   const { establecimiento } = useEstablecimiento();
   const [datos, setDatos] = useState({ nombre: '', email: '', clave: '', repetir: '' });
@@ -15,7 +16,7 @@ const RegistroPage = () => {
   const [registrado, setRegistrado] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  if (establecimiento?.PlataformaTempo !== 'AY') return <Navigate to="/login" />;
+  if (!aceptaUsuariosPropios(establecimiento)) return <Navigate to="/login" />;
 
   const cambiar = (campo) => (e) => setDatos((prev) => ({ ...prev, [campo]: e.target.value }));
 

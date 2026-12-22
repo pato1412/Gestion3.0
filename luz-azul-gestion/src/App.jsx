@@ -36,6 +36,7 @@ import { PermisosProvider } from './contexts/PermisosContext'
 import ProtectedPermiso from './components/ProtectedPermiso'
 import RegistroPage from './Pages/Login/Registro'
 import CambiarClavePage from './Pages/Login/CambiarClave'
+import RecuperarClavePage from './Pages/Login/RecuperarClave'
 
 function App() {
   const { establecimiento } = useEstablecimiento();
@@ -51,6 +52,7 @@ function App() {
                   <Routes>
                     <Route path='/login' element={<LoginPage />} />
                     <Route path='/registro' element={<RegistroPage />} />
+                    <Route path='/recuperar-clave' element={<RecuperarClavePage />} />
                     <Route path='/cambiar-clave' element={<ProtectedRoute><CambiarClavePage /></ProtectedRoute>} />
                     <Route path='/select-deposito' element={<SelectDeposito />} />
                     <Route path='/' element={<ProtectedRoute><Home /></ProtectedRoute>} />
