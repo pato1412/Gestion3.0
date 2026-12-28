@@ -1,7 +1,7 @@
 ﻿/*
     036 - Bajas de fábrica (Gestión 3.0, Casa Central > Bajas de fábrica)
 
-    Quien tiene el permiso BajasFabrica carga una planilla con un concepto de baja ("Rotura o otros de VIVET" u
+    Quien tiene el permiso BajasFabrica carga una planilla con un concepto de baja ("Rotura u otros de VIVET" u
     "OPENSEA") y los productos, valorizados con la lista del concepto (la 8 Franquicias). No necesita aprobación:
     al guardarla, Ensemble la procesa en Simple Tempo con el establecimiento y el depósito donde se cargó:
       - un movimiento de stock negativo por cada renglón (el resultado queda en el renglón: un reintento solo
@@ -42,7 +42,7 @@ IF COL_LENGTH(N'dbo.ConfigAsientos', N'Formulario') IS NULL
     EXEC (N'ALTER TABLE dbo.ConfigAsientos ADD Formulario VARCHAR(30) NULL;');
 
 EXEC (N'UPDATE dbo.ConfigAsientos SET Formulario = ''BAJAS_FABRICA''
-      WHERE Descripcion IN (''Rotura o otros de VIVET'', ''Rotura o otros de OPENSEA'') AND Formulario IS NULL;');
+      WHERE Descripcion IN (''Rotura u otros de VIVET'', ''Rotura u otros de OPENSEA'', ''Rotura o otros de VIVET'', ''Rotura o otros de OPENSEA'') AND Formulario IS NULL;');
 
 -- 2. Planillas
 IF OBJECT_ID(N'dbo.BajasFabricaPlanillas', N'U') IS NULL
@@ -105,5 +105,5 @@ IF @Conceptos = 2
     PRINT N'Bajas de fábrica: tablas, permiso BajasFabrica y los 2 conceptos listos.';
 ELSE
     PRINT N'Bajas de fábrica: tablas y permiso listos. ATENCIÓN: hay ' + CAST(@Conceptos AS NVARCHAR(10))
-        + N' conceptos con Formulario = BAJAS_FABRICA (se esperaban 2: "Rotura o otros de VIVET" y "Rotura o otros de OPENSEA").';
+        + N' conceptos con Formulario = BAJAS_FABRICA (se esperaban 2: "Rotura u otros de VIVET" y "Rotura u otros de OPENSEA").';
 GO
