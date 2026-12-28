@@ -37,6 +37,12 @@ export const API_URLS = {
   RechazarRecepcionInsumos: import.meta.env.VITE_API_DOMAIN + import.meta.env.VITE_API_RECHAZAR_RECEPCION_INSUMOS_URL,
   ReintentarRecepcionInsumos: import.meta.env.VITE_API_DOMAIN + import.meta.env.VITE_API_REINTENTAR_RECEPCION_INSUMOS_URL,
   DownloadRecepcionInsumos: import.meta.env.VITE_API_DOMAIN + import.meta.env.VITE_API_DOWNLOAD_RECEPCION_INSUMOS_URL,
+  // Bajas de fábrica (Ensemble BajasFabrica/*, Casa Central): exigen el permiso BajasFabrica
+  GetConceptosBajasFabrica: import.meta.env.VITE_API_DOMAIN + import.meta.env.VITE_API_GET_CONCEPTOS_BAJAS_FABRICA_URL,
+  GetPlanillasBajasFabrica: import.meta.env.VITE_API_DOMAIN + import.meta.env.VITE_API_GET_PLANILLAS_BAJAS_FABRICA_URL,
+  GetPlanillaBajaFabrica: import.meta.env.VITE_API_DOMAIN + import.meta.env.VITE_API_GET_PLANILLA_BAJA_FABRICA_URL,
+  NewPlanillaBajasFabrica: import.meta.env.VITE_API_DOMAIN + import.meta.env.VITE_API_NEW_PLANILLA_BAJAS_FABRICA_URL,
+  ReintentarBajaFabrica: import.meta.env.VITE_API_DOMAIN + import.meta.env.VITE_API_REINTENTAR_BAJA_FABRICA_URL,
   GetNotificaciones: import.meta.env.VITE_API_DOMAIN + import.meta.env.VITE_API_GET_NOTIFICACIONES_URL,
   InsertNotificaciones: import.meta.env.VITE_API_DOMAIN + import.meta.env.VITE_API_INSERT_NOTIFICACION_URL,  
   EliminarNotificacion: import.meta.env.VITE_API_DOMAIN + import.meta.env.VITE_API_ELIMINAR_NOTIFICACION_URL,

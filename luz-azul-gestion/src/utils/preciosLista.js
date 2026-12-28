@@ -6,11 +6,9 @@ export const listaPreciosDelConcepto = (conceptos, configId) => {
   return Number(concepto?.ListaPreciosId) || 0
 }
 
-/**
- * Precio con IVA de cada producto en la lista indicada, según Simple Tempo.
- * Devuelve { [ProductoId]: precio }; los productos que no tienen precio en la lista quedan en null.
- */
-export const obtenerPreciosConIVA = async (productosIds, listaPreciosId, depositoId) => {
+// Renglón de la lista pedida de cada producto, según Simple Tempo:
+// { [ProductoId]: { ListaPrecioId, Precio, PrecioConIVA } }; los que no están en la lista quedan en null
+const consultarLista = async (productosIds, listaPreciosId, depositoId) => {
   const ids = [...new Set(productosIds)]
   if (ids.length === 0 || !listaPreciosId) return {}
 
@@ -35,13 +33,40 @@ export const obtenerPreciosConIVA = async (productosIds, listaPreciosId, deposit
     )
   )
 
-  const precios = Object.fromEntries(ids.map((id) => [id, null]))
+  const lista = Object.fromEntries(ids.map((id) => [id, null]))
   respuestas.flat().forEach((producto) => {
-    if (!producto || !(producto.ProductoId in precios)) return
+    if (!producto || !(producto.ProductoId in lista)) return
     const listaPrecio = (producto.Precios ?? []).find((p) => p.ListaPrecioId === listaPreciosId)
-    if (listaPrecio) precios[producto.ProductoId] = Number(listaPrecio.PrecioConIVA)
+    if (listaPrecio) lista[producto.ProductoId] = listaPrecio
   })
-  return precios
+  return lista
+}
+
+/**
+ * Precio con IVA de cada producto en la lista indicada, según Simple Tempo.
+ * Devuelve { [ProductoId]: precio }; los productos que no tienen precio en la lista quedan en null.
+ */
+export const obtenerPreciosConIVA = async (productosIds, listaPreciosId, depositoId) => {
+  const lista = await consultarLista(productosIds, listaPreciosId, depositoId)
+  return Object.fromEntries(Object.entries(lista).map(([id, p]) => [id, p ? Number(p.PrecioConIVA) : null]))
+}
+
+/**
+ * Precio sin IVA y con IVA de cada producto en la lista indicada, con el mismo criterio que Ensemble al guardar
+ * una baja de fábrica (BajasFabricaProceso.Precios): sin precio en la lista o con precio en cero queda en null,
+ * y si Simple Tempo no trae el precio con IVA se usa el precio sin IVA.
+ * Devuelve { [ProductoId]: { Precio, PrecioConIVA } | null }.
+ */
+export const obtenerPreciosLista = async (productosIds, listaPreciosId, depositoId) => {
+  const lista = await consultarLista(productosIds, listaPreciosId, depositoId)
+  return Object.fromEntries(
+    Object.entries(lista).map(([id, p]) => {
+      const precio = Number(p?.Precio)
+      if (!p || !(precio > 0)) return [id, null]
+      const conIVA = Number(p.PrecioConIVA)
+      return [id, { Precio: precio, PrecioConIVA: conIVA > 0 ? conIVA : precio }]
+    })
+  )
 }
 
 export const formatearImporte = (valor) =>

@@ -114,6 +114,14 @@ export const SidebarData = () =>{
                 icon: <FaIcons.FaBoxOpen />
               }]
             : []),
+          // Bajas de fábrica: mueven stock y generan el asiento al guardar (o administrador)
+          ...(tienePermiso('BajasFabrica')
+            ? [{
+                title: 'Bajas de fábrica',
+                path: '/stock/listar-bajas-fabrica',
+                icon: <FaIcons.FaIndustry />
+              }]
+            : []),
           {
             title: 'Notificaciones',
             path: '/notificaciones/listar-notificaciones',

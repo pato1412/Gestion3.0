@@ -25,6 +25,9 @@ import FrmInsumos from './Pages/Stock/frmInsumos'
 import ViewInsumos from './Pages/Stock/viewInsumos'
 import ListRecepcionInsumos from './Pages/Stock/ListRecepcionInsumos'
 import FrmRecepcionInsumos from './Pages/Stock/frmRecepcionInsumos'
+import ListBajasFabrica from './Pages/Stock/ListBajasFabrica'
+import FrmBajasFabrica from './Pages/Stock/frmBajasFabrica'
+import ViewBajaFabrica from './Pages/Stock/viewBajaFabrica'
 import FrmNotificacion from './Pages/Notifications/frmNotificacion'
 import ListDevoluciones from './Pages/Stock/ListDevoluciones'
 import ChatWidget from './components/ChatWidget/ChatWidget'
@@ -74,6 +77,10 @@ function App() {
                     {/* Casa Central: recepcion de las planillas de insumos de todos los establecimientos (permiso ConfirmaInsumos) */}
                     <Route path='/stock/recepcion-insumos' element={<ProtectedRoute><ProtectedDeposito><ProtectedPermiso permiso='ConfirmaInsumos'><ListRecepcionInsumos /></ProtectedPermiso></ProtectedDeposito></ProtectedRoute>} />
                     <Route path='/stock/recepcion-insumos/:id' element={<ProtectedRoute><ProtectedDeposito><ProtectedPermiso permiso='ConfirmaInsumos'><FrmRecepcionInsumos /></ProtectedPermiso></ProtectedDeposito></ProtectedRoute>} />
+                    {/* Casa Central: bajas de fábrica, sin aprobación (permiso BajasFabrica) */}
+                    <Route path='/stock/listar-bajas-fabrica' element={<ProtectedRoute><ProtectedDeposito><ProtectedPermiso permiso='BajasFabrica'><ListBajasFabrica /></ProtectedPermiso></ProtectedDeposito></ProtectedRoute>} />
+                    <Route path='/stock/nueva-baja-fabrica' element={<ProtectedRoute><ProtectedDeposito><ProtectedPermiso permiso='BajasFabrica'><FrmBajasFabrica /></ProtectedPermiso></ProtectedDeposito></ProtectedRoute>} />
+                    <Route path='/stock/baja-fabrica/:id' element={<ProtectedRoute><ProtectedDeposito><ProtectedPermiso permiso='BajasFabrica'><ViewBajaFabrica /></ProtectedPermiso></ProtectedDeposito></ProtectedRoute>} />
                     <Route path='/notificaciones/listar-notificaciones' element={<ProtectedRoute><ProtectedDeposito><ListNotifications /></ProtectedDeposito></ProtectedRoute>} />
                     <Route path='/notificaciones/nueva-notificacion' element={<ProtectedRoute><ProtectedDeposito><FrmNotificacion /></ProtectedDeposito></ProtectedRoute>} /> 
                     <Route path='/stock/listar-devoluciones' element={<ProtectedRoute><ProtectedDeposito><ListDevoluciones /></ProtectedDeposito></ProtectedRoute>} />
