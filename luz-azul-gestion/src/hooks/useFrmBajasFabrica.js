@@ -117,7 +117,7 @@ export const useFrmBajasFabrica = () => {
 
     const fetchConceptos = async () => {
       setIsLoading(true)
-      setMessageLoader('Cargando los conceptos de bajas de fábrica...')
+      setMessageLoader('Cargando los conceptos de bajas de Ezeiza...')
       setProgress(0)
 
       try {
@@ -233,7 +233,7 @@ export const useFrmBajasFabrica = () => {
   const guardarPlanilla = useCallback(
     async (observaciones) => {
       setIsLoading(true)
-      setMessageLoader('Guardando la planilla de bajas de fábrica...')
+      setMessageLoader('Guardando la planilla de bajas de Ezeiza...')
 
       try {
         const data = {
@@ -254,7 +254,7 @@ export const useFrmBajasFabrica = () => {
         })
 
         if (!response?.bok) {
-          showErrorAlert(response?.message || 'No se pudo guardar la planilla de bajas de fábrica. Intente nuevamente.')
+          showErrorAlert(response?.message || 'No se pudo guardar la planilla de bajas de Ezeiza. Intente nuevamente.')
           return
         }
 
@@ -283,7 +283,7 @@ export const useFrmBajasFabrica = () => {
 
   const handleGuardarPlanilla = useCallback(() => {
     if (!conceptoElegido) {
-      showErrorAlert('Debe seleccionar un concepto para guardar la planilla de bajas de fábrica.')
+      showErrorAlert('Debe seleccionar un concepto para guardar la planilla de bajas de Ezeiza.')
       return
     }
     if (listaPreciosId <= 0) {
@@ -310,8 +310,8 @@ export const useFrmBajasFabrica = () => {
     }
 
     openModal(
-      'Guardar planilla de bajas de fábrica',
-      `Al guardar se descuenta el stock de ${items.length} ${items.length === 1 ? 'producto' : 'productos'} y se genera el asiento en Simple Tempo (sin IVA), sin aprobación de otro usuario. Ingrese una observacion si lo desea.`,
+      'Guardar planilla de bajas de Ezeiza',
+      `Al guardar se descuenta el stock de ${items.length} ${items.length === 1 ? 'producto' : 'productos'} y se genera el asiento en Simple Tempo (con IVA incluido), sin aprobación de otro usuario. Ingrese una observacion si lo desea.`,
       (valor) => {
         const texto = (valor ?? '').trim()
         if (texto.length > LARGO_OBSERVACIONES) {

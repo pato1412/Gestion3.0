@@ -4,7 +4,7 @@ import { FaRedo } from 'react-icons/fa'
 import Sidebar from '../../components/Sidebar/Sidebar'
 import Loader from '../../components/Loader/Loader'
 import { formatFullDateTime } from '../../utils/dateTime'
-import { formatearCantidad, formatearImporte, textoStock } from '../../utils/bajasFabrica'
+import { formatearCantidad, formatearImporte, textoIvaAsiento, textoStock } from '../../utils/bajasFabrica'
 import { useViewBajaFabrica } from '../../hooks/useViewBajaFabrica'
 import EstadoBajaFabrica from './EstadoBajaFabrica'
 import './stock.css'
@@ -28,13 +28,13 @@ const ViewBajaFabrica = () => {
 
   return (
     <>
-      <Sidebar title='Bajas de fábrica' />
+      <Sidebar title='Bajas de Ezeiza' />
       <div className='container'>
         {error && <Alert variant='danger' dismissible onClose={cerrarError}>{error}</Alert>}
         {mensaje && <Alert variant='success' dismissible onClose={cerrarMensaje}>{mensaje}</Alert>}
         <div className='Container-form mb-3'>
           <div className='Container-header header-orange d-flex align-items-center justify-content-between'>
-            <h5 className='mb-0'>Baja de fábrica {id}</h5>
+            <h5 className='mb-0'>Baja de Ezeiza {id}</h5>
             <div className='d-flex gap-2'>
               {puedeReintentar && (
                 <Button variant='light' size='sm' onClick={reintentar}>
@@ -67,7 +67,7 @@ const ViewBajaFabrica = () => {
                 <div className='item-inventario'><span>Estado:</span> <EstadoBajaFabrica planilla={planilla} /></div>
                 {planilla.ErrorProceso && <div className='item-inventario text-danger'><span>Error:</span> {planilla.ErrorProceso}</div>}
                 {planilla.AsientoId && (
-                  <div className='item-inventario'><span>Asiento:</span> {planilla.AsientoId} por {formatearImporte(planilla.ImporteAsiento)} (sin IVA)</div>
+                  <div className='item-inventario'><span>Asiento:</span> {planilla.AsientoId} por {formatearImporte(planilla.ImporteAsiento)}{textoIvaAsiento(planilla)}</div>
                 )}
               </div>
             )}

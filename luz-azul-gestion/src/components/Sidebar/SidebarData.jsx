@@ -114,10 +114,10 @@ export const SidebarData = () =>{
                 icon: <FaIcons.FaBoxOpen />
               }]
             : []),
-          // Bajas de fábrica: mueven stock y generan el asiento al guardar (o administrador)
+          // Bajas de Ezeiza (en el código, bajas de fábrica): mueven stock y generan el asiento al guardar (o administrador)
           ...(tienePermiso('BajasFabrica')
             ? [{
-                title: 'Bajas de fábrica',
+                title: 'Bajas de Ezeiza',
                 path: '/stock/listar-bajas-fabrica',
                 icon: <FaIcons.FaIndustry />
               }]

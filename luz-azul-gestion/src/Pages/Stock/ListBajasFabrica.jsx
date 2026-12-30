@@ -14,11 +14,11 @@ const ListBajasFabrica = () => {
 
   return (
     <>
-      <Sidebar title='Bajas de fábrica' />
+      <Sidebar title='Bajas de Ezeiza' />
       <div className='container'>
         <div className='Container-form mb-3'>
           <div className='Container-header header-orange d-flex align-items-center justify-content-between'>
-            <h5 className='mb-0'>Bajas de fábrica</h5>
+            <h5 className='mb-0'>Bajas de Ezeiza</h5>
             <Link to='/stock/nueva-baja-fabrica' className='btn btn-primary'>Nueva planilla</Link>
           </div>
           <div className='Container-content'>

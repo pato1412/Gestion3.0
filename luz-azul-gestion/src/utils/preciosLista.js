@@ -53,7 +53,7 @@ export const obtenerPreciosConIVA = async (productosIds, listaPreciosId, deposit
 
 /**
  * Precio sin IVA y con IVA de cada producto en la lista indicada, con el mismo criterio que Ensemble al guardar
- * una baja de fábrica (BajasFabricaProceso.Precios): sin precio en la lista o con precio en cero queda en null,
+ * una baja de Ezeiza (BajasFabricaProceso.Precios): sin precio en la lista o con precio en cero queda en null,
  * y si Simple Tempo no trae el precio con IVA se usa el precio sin IVA.
  * Devuelve { [ProductoId]: { Precio, PrecioConIVA } | null }.
  */

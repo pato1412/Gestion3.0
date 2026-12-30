@@ -48,7 +48,7 @@ const FrmBajasFabrica = () => {
 
   return (
     <>
-      <Sidebar title='Bajas de fábrica' />
+      <Sidebar title='Bajas de Ezeiza' />
       <div className='container'>
         <p className='text-muted text-end'>
           Fecha inicio: {formatFullDateTime(dateStart)}
@@ -75,7 +75,7 @@ const FrmBajasFabrica = () => {
                   ))}
                 </Form.Select>
                 <Form.Text muted>
-                  Los productos se valorizan con la lista del concepto. El asiento se genera sin IVA.
+                  Los productos se valorizan con la lista del concepto. El asiento se genera con IVA incluido.
                 </Form.Text>
               </Col>
             </Row>
@@ -125,7 +125,7 @@ const FrmBajasFabrica = () => {
         </div>
         <div className='Container-form mb-3'>
           <div className='Container-header header-orange'>
-            <h5>Planilla de bajas de fábrica</h5>
+            <h5>Planilla de bajas de Ezeiza</h5>
           </div>
           <div className='Container-content'>
             <Row className='mb-3'>
